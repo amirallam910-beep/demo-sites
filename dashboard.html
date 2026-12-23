@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f4f6f9">
+<title>لوحة تحكم متجر النور</title>
+<meta name="description" content="لوحة تحكم لمتجر صغير: مبيعات، مخزون، وطلبات في شاشة واحدة.">
+<style>
+:root{
+  --page:#f3f5f9; --card:#ffffff; --ink:#131922; --ink2:#5d6b7d; --ink3:#8b97a6;
+  --line:#e4e9f0; --soft:#eef3fa; --accent:#1f5f9e; --accent2:#0f3f6e;
+  --green:#1d7a52; --green-soft:#e6f4ec;
+  --amber:#9a6209; --amber-soft:#fdf2dc;
+  --red:#a92a1f; --red-soft:#fceceb;
+  --blue-soft:#e8f0fa;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--ink);
+  font-family:"Noto Sans Arabic","SF Arabic","Geeza Pro","Segoe UI",Tahoma,Arial,sans-serif;
+  line-height:1.6;-webkit-font-smoothing:antialiased;font-size:14.5px}
+button{font:inherit;color:inherit}
+.shell{display:flex;min-height:100vh}
+
+/* sidebar (desktop) */
+.side{display:none}
+@media(min-width:900px){
+  .side{display:flex;flex-direction:column;gap:4px;width:196px;flex:none;
+    background:var(--card);border-inline-start:1px solid var(--line);padding:18px 12px;position:sticky;top:0;height:100vh}
+}
+.brand{display:flex;align-items:center;gap:9px;padding:0 6px 16px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.brand .mk{width:34px;height:34px;border-radius:10px;background:var(--accent);color:#fff;
+  display:grid;place-items:center;font-weight:700;font-size:17px;flex:none}
+.brand b{display:block;font-size:14.5px;line-height:1.3}
+.brand small{display:block;color:var(--ink3);font-size:11.5px}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav a{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:9px;text-decoration:none;
+  color:var(--ink2);font-size:14px}
+.nav a .ic{width:17px;display:grid;place-items:center;opacity:.9}
+.nav a .ic svg{width:16px;height:16px;display:block}
+.nav a.on{background:var(--soft);color:var(--accent);font-weight:600}
+.nav a:hover{background:#f5f8fc}
+.side .tail{margin-top:auto;font-size:12px;color:var(--ink3);padding:0 8px;line-height:1.7}
+
+/* main */
+.main{flex:1;min-width:0}
+.topbar{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--card);
+  border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+.topbar .mk{width:32px;height:32px;border-radius:9px;background:var(--accent);color:#fff;
+  display:grid;place-items:center;font-weight:700;font-size:16px;flex:none}
+@media(min-width:900px){.topbar .mk{display:none}}
+.topbar h1{font-size:15px;margin:0;line-height:1.3}
+.topbar .sub{font-size:11.5px;color:var(--ink3);display:block}
+.topbar .right{margin-inline-start:auto;display:flex;align-items:center;gap:9px}
+.chip-date{background:var(--soft);color:var(--accent);font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;white-space:nowrap}
+.avatar{width:30px;height:30px;border-radius:50%;background:#dbe7f5;color:var(--accent2);
+  display:grid;place-items:center;font-size:12.5px;font-weight:700}
+
+.content{padding:16px;max-width:1180px}
+@media(min-width:900px){.content{padding:18px 26px 34px}}
+h2.sec{font-size:15.5px;margin:0 0 2px}
+.sec-sub{font-size:12.5px;color:var(--ink3);margin:0}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
+@media(min-width:700px){.stats{grid-template-columns:repeat(4,1fr);gap:12px}}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:12px 13px}
+.stat .k{font-size:12px;color:var(--ink2);display:flex;align-items:center;gap:6px}
+.stat .v{font-size:22px;font-weight:700;letter-spacing:-.4px;margin-top:3px;line-height:1.25}
+.stat .v small{font-size:12.5px;font-weight:600;color:var(--ink3);margin-inline-start:2px}
+.stat .d{font-size:11.5px;margin-top:2px;display:flex;align-items:center;gap:5px}
+.up{color:var(--green);font-weight:600}
+.down{color:var(--red);font-weight:600}
+.flat{color:var(--ink3)}
+.pill{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.pill.g{background:var(--green-soft);color:var(--green)}
+.pill.a{background:var(--amber-soft);color:var(--amber)}
+.pill.r{background:var(--red-soft);color:var(--red)}
+.pill.b{background:var(--blue-soft);color:var(--accent)}
+
+/* cards */
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:14px}
+.card-head{display:flex;align-items:flex-start;gap:10px;margin-bottom:12px}
+.card-head .more{margin-inline-start:auto;font-size:12px;color:var(--accent);text-decoration:none;white-space:nowrap}
+.two{display:grid;gap:14px}
+@media(min-width:1000px){.two{grid-template-columns:1.05fr 1fr;align-items:start}}
+.two .card{margin-top:0}
+
+/* chart */
+.chart{display:flex;align-items:flex-end;gap:6px;height:120px;padding-top:18px;border-bottom:1px solid var(--line);position:relative}
+.bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.bar{width:100%;max-width:38px;background:linear-gradient(180deg,#4b8fd0,#1f5f9e);border-radius:6px 6px 0 0;
+  position:relative;transition:filter .15s}
+.bar.alt{background:linear-gradient(180deg,#b9cfe6,#9db9d6)}
+.bar span{position:absolute;top:-17px;inset-inline:0;text-align:center;font-size:10.5px;color:var(--ink2);font-weight:600}
+.xlabels{display:flex;gap:6px;margin-top:7px}
+.xlabels div{flex:1;text-align:center;font-size:11px;color:var(--ink3)}
+.chart-foot{display:flex;align-items:center;gap:10px;margin-top:11px;font-size:12.5px;color:var(--ink2);flex-wrap:wrap}
+.chart-foot b{font-size:14px;color:var(--ink)}
+
+/* products */
+.tools{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.search{flex:1;display:flex;align-items:center;gap:7px;background:#f7f9fc;border:1px solid var(--line);
+  border-radius:10px;padding:7px 10px}
+.search input{border:0;background:transparent;outline:none;font:inherit;font-size:13.5px;width:100%;color:inherit}
+.search .ic{color:var(--ink3);font-size:13px}
+.btn-sm{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 11px;font-size:12.5px;
+  cursor:pointer;white-space:nowrap;color:var(--ink2)}
+.btn-sm:hover{border-color:#cbd6e4;color:var(--ink)}
+
+.prow{display:grid;grid-template-columns:1fr auto;grid-template-areas:"name price" "meta status";gap:2px 10px;align-items:center;
+  padding:10px 0;border-bottom:1px solid var(--line)}
+.prow .name{grid-area:name}
+.prow .price{grid-area:price}
+.prow .meta{grid-area:meta}
+.prow .status{grid-area:status}
+.prow:last-child{border-bottom:0}
+.prow .name{font-weight:600;font-size:13.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prow .price{font-weight:700;font-size:13.5px;white-space:nowrap;text-align:end}
+.prow .meta{font-size:11.5px;color:var(--ink3);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.prow .status{justify-self:end}
+.prow .cat,.prow .stock{display:none}
+.prow.low{background:linear-gradient(90deg,transparent,rgba(253,242,220,.55))}
+.mini{width:34px;height:4px;border-radius:3px;background:var(--line);overflow:hidden;display:inline-block}
+.mini i{display:block;height:100%;border-radius:3px;background:var(--green)}
+.mini.low i{background:#d9a021}
+.mini.out i{background:#c0392b}
+
+@media(min-width:760px){
+  .prow{grid-template-columns:1.9fr .8fr .9fr .8fr .7fr;grid-template-areas:"name cat stock price status";gap:8px}
+  .prow .meta{display:none}
+  .prow .cat{display:block;grid-area:cat;font-size:12.5px;color:var(--ink2)}
+  .prow .stock{display:flex;grid-area:stock;align-items:center;gap:6px;font-size:12.5px;color:var(--ink2)}
+  .phead{display:grid;grid-template-columns:1.9fr .8fr .9fr .8fr .7fr;gap:8px;
+    font-size:11.5px;color:var(--ink3);padding-bottom:7px;border-bottom:1px solid var(--line);font-weight:600}
+}
+@media(max-width:759px){.phead{display:none}}
+
+/* orders */
+.filters{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:4px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.f{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;
+  font-size:12.5px;color:var(--ink2);cursor:pointer;white-space:nowrap}
+.f.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.orow{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
+.orow:last-child{border-bottom:0}
+.orow .id{font-weight:700;font-size:13px;font-variant-numeric:tabular-nums}
+.orow .total{font-weight:700;font-size:13.5px;text-align:end;white-space:nowrap}
+.orow .cust{font-size:11.5px;color:var(--ink3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.orow .status{justify-self:end}
+.orow .when{display:none}
+@media(min-width:760px){
+  .orow{grid-template-columns:auto 1.2fr .8fr .8fr .7fr}
+  .orow .id{order:1}
+  .orow .cust{order:2;font-size:12.5px;color:var(--ink2)}
+  .orow .total{order:3;text-align:start}
+  .orow .status{order:4;justify-self:start}
+  .orow .when{order:5;display:block;font-size:11.5px;color:var(--ink3);text-align:end}
+}
+.empty-msg{color:var(--ink3);font-size:13px;padding:14px 0;text-align:center}
+
+.foot{margin:18px 0 4px;color:var(--ink3);font-size:11.5px;text-align:center;line-height:1.8}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <aside class="side">
+    <div class="brand">
+      <div class="mk">ن</div>
+      <div><b>متجر النور</b><small>إلكترونيات وإكسسوارات</small></div>
+    </div>
+    <nav class="nav">
+      <a class="on" href="#"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span> لوحة التحكم</a>
+      <a href="#products"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg></span> المنتجات</a>
+      <a href="#orders"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg></span> الطلبات</a>
+      <a href="#"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span> العملاء</a>
+      <a href="#"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M6 21v-7M11 21V7M16 21v-5M21 21V10"/></svg></span> التقارير</a>
+      <a href="#"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="#fff"/><circle cx="15" cy="12" r="2" fill="#fff"/><circle cx="8" cy="18" r="2" fill="#fff"/></svg></span> الإعدادات</a>
+    </nav>
+    <div class="tail">آخر تحديث للمخزون<br>النهارده 11:40 ص</div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="mk">ن</div>
+      <div>
+        <h1>لوحة التحكم</h1>
+        <span class="sub">متجر النور — طنطا</span>
+      </div>
+      <div class="right">
+        <span class="chip-date" id="today">—</span>
+        <div class="avatar">أح</div>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <div>
+        <h2 class="sec">نظرة سريعة</h2>
+        <p class="sec-sub">أرقام الشهر الحالي مقارنة بالشهر اللي فات</p>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="k">مبيعات الشهر</div>
+          <div class="v">48,320<small>ج.م</small></div>
+          <div class="d"><span class="up">▲ 12.4%</span><span class="flat">عن نوفمبر</span></div>
+        </div>
+        <div class="stat">
+          <div class="k">طلبات جديدة</div>
+          <div class="v">18</div>
+          <div class="d"><span class="up">▲ 3</span><span class="flat">النهارده</span></div>
+        </div>
+        <div class="stat">
+          <div class="k">متوسط الطلب</div>
+          <div class="v">742<small>ج.م</small></div>
+          <div class="d"><span class="down">▼ 2.1%</span><span class="flat">عن نوفمبر</span></div>
+        </div>
+        <div class="stat">
+          <div class="k">قربت تخلص</div>
+          <div class="v">4<small>منتجات</small></div>
+          <div class="d"><span class="pill a">محتاجة توريد</span></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:12px">
+        <div class="card-head">
+          <div>
+            <h2 class="sec">مبيعات آخر 7 أيام</h2>
+            <p class="sec-sub">إجمالي الأسبوع 12,480 ج.م</p>
+          </div>
+          <a class="more" href="#orders">الطلبات ←</a>
+        </div>
+        <div class="chart" id="chart" role="img" aria-label="مبيعات آخر سبعة أيام"></div>
+        <div class="xlabels" id="xlabels"></div>
+        <div class="chart-foot">
+          <span>أعلى يوم: <b id="topDay">—</b></span>
+          <span class="pill b">14 طلب</span>
+        </div>
+      </div>
+
+      <div class="two" style="margin-top:14px">
+        <div class="card" id="products">
+          <div class="card-head">
+            <div>
+              <h2 class="sec">المنتجات والمخزون</h2>
+              <p class="sec-sub" id="pcount">7 منتجات</p>
+            </div>
+            <a class="more" href="#">إضافة منتج +</a>
+          </div>
+          <div class="tools">
+            <label class="search">
+              <span class="ic">⌕</span>
+              <input id="q" type="search" placeholder="دوّر على منتج أو قسم" aria-label="بحث في المنتجات">
+            </label>
+          </div>
+          <div class="phead">
+            <span>المنتج</span><span>القسم</span><span>المخزون</span><span>السعر</span><span>الحالة</span>
+          </div>
+          <div id="plist"></div>
+        </div>
+
+        <div class="card" id="orders">
+          <div class="card-head">
+            <div>
+              <h2 class="sec">آخر الطلبات</h2>
+              <p class="sec-sub" id="ocount">6 طلبات</p>
+            </div>
+            <a class="more" href="#">كل الطلبات ←</a>
+          </div>
+          <div class="filters" id="filters">
+            <button class="f on" data-f="all" type="button">الكل</button>
+            <button class="f" data-f="new" type="button">جديد</button>
+            <button class="f" data-f="prep" type="button">بيتجهز</button>
+            <button class="f" data-f="ship" type="button">اتشحن</button>
+            <button class="f" data-f="done" type="button">اتسلم</button>
+          </div>
+          <div id="olist"></div>
+        </div>
+      </div>
+
+      <p class="foot">ده نموذج لوحة تحكم للمعاينة: الأرقام والمنتجات والطلبات كلها توضيحية.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var weekday = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+  var months = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+
+  var now = new Date();
+  $("today").textContent = weekday[now.getDay()] + " " + now.getDate() + " " + months[now.getMonth()];
+
+  // ---- chart: last 7 days, today last ----
+  var sales = [1280, 1740, 960, 2180, 2640, 1560, 2120];
+  var max = Math.max.apply(null, sales);
+  var chart = $("chart"), xl = $("xlabels");
+  sales.forEach(function(v, i){
+    var d = new Date(now.getTime() - (6-i)*86400000);
+    var w = document.createElement("div");
+    w.className = "bar-wrap";
+    var b = document.createElement("div");
+    b.className = "bar" + (i === 6 ? "" : " alt");
+    b.style.height = Math.round(v / max * 88) + "%";
+    b.title = v.toLocaleString("en-US") + " ج.م";
+    var s = document.createElement("span");
+    s.textContent = (v/1000).toFixed(1) + "k";
+    b.appendChild(s);
+    w.appendChild(b);
+    chart.appendChild(w);
+
+    var lab = document.createElement("div");
+    lab.textContent = i === 6 ? "النهارده" : weekday[d.getDay()];
+    xl.appendChild(lab);
+  });
+  var topI = sales.indexOf(max);
+  var topDate = new Date(now.getTime() - (6-topI)*86400000);
+  $("topDay").textContent = (topI === 6 ? "النهارده" : weekday[topDate.getDay()]) + " — " +
+    max.toLocaleString("en-US") + " ج.م";
+
+  // ---- products ----
+  var products = [
+    {n:"سماعة بلوتوث TWS",     c:"إكسسوارات", price:450, stock:24, max:40},
+    {n:"شاحن سريع 25 وات",     c:"شواحن",     price:190, stock:6,  max:40},
+    {n:"كابل Type-C متر",      c:"شواحن",     price:75,  stock:0,  max:40},
+    {n:"باور بانك 10,000",     c:"باور بانك", price:620, stock:11, max:40},
+    {n:"جراب سيليكون آيفون",   c:"جرابات",    price:130, stock:32, max:40},
+    {n:"ساعة ذكية سمارت 5",    c:"ساعات",     price:1450,stock:3,  max:40},
+    {n:"أسكرين حماية زجاج",    c:"إكسسوارات", price:60,  stock:48, max:60}
+  ];
+
+  function stockState(p){
+    if (p.stock === 0) return {t:"خلص", cls:"r", bar:"out"};
+    if (p.stock <= 6)  return {t:"قليل", cls:"a", bar:"low"};
+    return {t:"متوفر", cls:"g", bar:""};
+  }
+
+  var plist = $("plist");
+  function renderProducts(q){
+    q = (q || "").trim();
+    plist.innerHTML = "";
+    var shown = 0;
+    products.forEach(function(p){
+      if (q && (p.n + " " + p.c).indexOf(q) === -1) return;
+      shown++;
+      var st = stockState(p);
+      var row = document.createElement("div");
+      row.className = "prow" + (p.stock <= 6 ? " low" : "");
+      row.innerHTML =
+        '<span class="name"></span>' +
+        '<span class="price"></span>' +
+        '<span class="meta"><span class="catname"></span><span class="stocktxt"></span></span>' +
+        '<span class="cat"></span>' +
+        '<span class="stock"><span class="mini ' + st.bar + '"><i style="width:' + Math.min(100, Math.round(p.stock / p.max * 100)) + '%"></i></span><span class="n"></span></span>' +
+        '<span class="status"><span class="pill ' + st.cls + '"></span></span>';
+      row.querySelector(".name").textContent = p.n;
+      row.querySelector(".price").textContent = p.price.toLocaleString("en-US") + " ج.م";
+      row.querySelector(".catname").textContent = p.c;
+      row.querySelector(".stocktxt").textContent = "· " + (p.stock ? p.stock + " في المخزن" : "مش موجود");
+      row.querySelector(".cat").textContent = p.c;
+      row.querySelector(".stock .n").textContent = p.stock;
+      row.querySelector(".status .pill").textContent = st.t;
+      plist.appendChild(row);
+    });
+    if (!shown){
+      var e = document.createElement("div");
+      e.className = "empty-msg";
+      e.textContent = "مفيش منتج بالاسم ده.";
+      plist.appendChild(e);
+    }
+    $("pcount").textContent = shown + " من " + products.length + " منتج";
+  }
+  renderProducts("");
+  $("q").addEventListener("input", function(){ renderProducts(this.value); });
+
+  // ---- orders ----
+  var orders = [
+    {id:"#1042", cust:"منى عبد الرحمن — طنطا",   items:3, total:1180, st:"new",  when:"11:20 ص"},
+    {id:"#1041", cust:"محمود السيد — المحلة",     items:1, total:620,  st:"prep", when:"10:45 ص"},
+    {id:"#1040", cust:"هبة فتحي — سمنود",         items:2, total:580,  st:"ship", when:"أمس 9:10 م"},
+    {id:"#1039", cust:"كريم مصطفى — طنطا",        items:4, total:2450, st:"done", when:"أمس 6:30 م"},
+    {id:"#1038", cust:"أسماء إبراهيم — كفر الزيات",items:1, total:1450, st:"prep", when:"أمس 4:05 م"},
+    {id:"#1037", cust:"يوسف عادل — طنطا",         items:2, total:265,  st:"done", when:"أمس 1:15 م"}
+  ];
+  var stMap = {
+    new:{t:"جديد", cls:"b"}, prep:{t:"بيتجهز", cls:"a"},
+    ship:{t:"اتشحن", cls:"b"}, done:{t:"اتسلم", cls:"g"}
+  };
+
+  var olist = $("olist"), filter = "all";
+  function renderOrders(){
+    olist.innerHTML = "";
+    var rows = orders.filter(function(o){ return filter === "all" || o.st === filter; });
+    if (!rows.length){
+      var e = document.createElement("div");
+      e.className = "empty-msg"; e.textContent = "مفيش طلبات بالحالة دي.";
+      olist.appendChild(e);
+    }
+    rows.forEach(function(o){
+      var st = stMap[o.st];
+      var row = document.createElement("div");
+      row.className = "orow";
+      row.innerHTML = '<span class="id"></span><span class="cust"></span><span class="total"></span>' +
+                      '<span class="status"><span class="pill ' + st.cls + '"></span></span><span class="when"></span>';
+      row.querySelector(".id").textContent = o.id;
+      row.querySelector(".cust").textContent = o.cust;
+      row.querySelector(".total").textContent = o.total.toLocaleString("en-US") + " ج.م";
+      row.querySelector(".status .pill").textContent = st.t;
+      row.querySelector(".when").textContent = o.when;
+      olist.appendChild(row);
+    });
+    $("ocount").textContent = rows.length + " طلبات" + (filter === "all" ? "" : " في الفلتر");
+  }
+  renderOrders();
+
+  $("filters").addEventListener("click", function(e){
+    var b = e.target.closest(".f");
+    if (!b) return;
+    filter = b.dataset.f;
+    [].forEach.call(this.querySelectorAll(".f"), function(x){ x.classList.toggle("on", x === b); });
+    renderOrders();
+  });
+})();
+</script>
+</body>
+</html>
